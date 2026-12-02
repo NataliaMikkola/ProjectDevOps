@@ -4,7 +4,4 @@ target/
 .idea/
 .vscode/
 *.iml
-.settings/
-.project
-.classpath
-HELP.md
+*.log

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Shared <head>: every page passes in its own title -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Hotel Kuusi'">Hotel Kuusi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- Site header: "active" is 'rooms' or 'bookings' so the current link is highlighted -->
+<header th:fragment="header(active)" class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" th:href="@{/}">
+            <svg class="brand-mark" viewBox="0 0 24 28" aria-hidden="true">
+                <path d="M12 1 4 11h4l-6 8h6l-5 6h18l-5-6h6l-6-8h4z" fill="currentColor"/>
+            </svg>
+            Hotel Kuusi
+        </a>
+        <nav class="site-nav" aria-label="Main">
+            <a th:href="@{/}" th:aria-current="${active == 'rooms'} ? 'page'">Rooms</a>
+            <a th:href="@{/bookings}" th:aria-current="${active == 'bookings'} ? 'page'">Bookings</a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="wrap">
+        <p>Hotel Kuusi is a demo booking app built for a DevOps course. Bookings are stored in memory and reset when the app restarts.</p>
+    </div>
+</footer>
+
+</body>
+</html>

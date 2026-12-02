@@ -33,4 +33,14 @@ class RoomServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> roomService.findRoomsUnderPrice(-1.0));
     }
+
+    @Test
+    void findsRoomById() {
+        assertEquals("102", roomService.findById(2L).orElseThrow().getRoomNumber());
+    }
+
+    @Test
+    void returnsEmptyWhenRoomIdDoesNotExist() {
+        assertTrue(roomService.findById(99L).isEmpty());
+    }
 }

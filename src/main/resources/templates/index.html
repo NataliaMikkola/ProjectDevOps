@@ -1,23 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Rooms')}"></head>
+<body>
+<header th:replace="~{fragments :: header('rooms')}"></header>
 
-<div class="row">
+<main class="wrap">
 
-    <div class="col-md-4 mb-3"
-         th:each="room : ${rooms}">
+    <section class="intro">
+        <h1>A small hotel on the lake shore.<br>Choose your room, then your dates.</h1>
 
-        <div class="card p-4">
-            <h3 th:text="'Room ' + ${room.roomNumber}">
-                Room
-            </h3>
+        <form class="price-filter" method="get" th:action="@{/}">
+            <label for="maxPrice">Most you want to pay per night</label>
+            <div class="filter-row">
+                <div class="money-input">
+                    <span aria-hidden="true">€</span>
+                    <input type="number" id="maxPrice" name="maxPrice" min="0" step="10"
+                           placeholder="Any price" th:value="${maxPrice}">
+                </div>
+                <button class="btn btn-secondary" type="submit">Show rooms</button>
+                <a class="text-link" th:if="${maxPrice != null}" th:href="@{/}">Show all rooms</a>
+            </div>
+            <p class="field-error" th:if="${searchError}" th:text="${searchError}"></p>
+        </form>
+    </section>
 
-            <p th:text="'€' + ${room.price} + ' per night'">
-                Price
+    <section class="tags" aria-label="Rooms" th:unless="${#lists.isEmpty(rooms)}">
+        <article class="tag" th:each="room : ${rooms}">
+            <span class="tag-hole" aria-hidden="true"></span>
+            <p class="tag-number" th:text="${room.roomNumber}">101</p>
+            <h2 class="tag-type" th:text="${room.type}">Single room</h2>
+            <p class="tag-sleeps" th:text="'Sleeps ' + ${room.capacity}">Sleeps 1</p>
+            <p class="tag-desc" th:text="${room.description}">Description</p>
+            <p class="tag-price">
+                <strong th:text="'€' + ${#numbers.formatDecimal(room.price, 1, 0)}">€80</strong>
+                per night
             </p>
+            <a class="btn btn-on-tag" th:href="@{/rooms/{id}/book(id=${room.id})}"
+               th:text="'Book room ' + ${room.roomNumber}">Book room</a>
+        </article>
+    </section>
 
-            <button class="btn btn-primary">
-                Book Room
-            </button>
-        </div>
+    <section class="empty" th:if="${#lists.isEmpty(rooms)}">
+        <p th:text="'No rooms cost €' + ${#numbers.formatDecimal(maxPrice, 1, 0)} + ' or less per night. Raise your price or see every room.'">
+            No rooms match.
+        </p>
+        <a class="btn btn-primary" th:href="@{/}">Show all rooms</a>
+    </section>
 
-    </div>
+</main>
 
-</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

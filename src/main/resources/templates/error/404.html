@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Page not found')}"></head>
+<body>
+<header th:replace="~{fragments :: header('none')}"></header>
+
+<main class="wrap">
+    <section class="empty">
+        <p>This page doesn't exist. The room may have been removed, or the link has a typo.</p>
+        <a class="btn btn-primary" th:href="@{/}">See rooms</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

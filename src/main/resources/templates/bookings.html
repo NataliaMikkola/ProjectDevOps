@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bookings')}"></head>
+<body>
+<header th:replace="~{fragments :: header('bookings')}"></header>
+
+<main class="wrap">
+
+    <h1 class="page-title">Bookings</h1>
+
+    <p class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+
+    <section class="empty" th:if="${#lists.isEmpty(bookings)}">
+        <p>There are no bookings yet. Pick a room to make the first one.</p>
+        <a class="btn btn-primary" th:href="@{/}">See rooms</a>
+    </section>
+
+    <ul class="booking-list" th:unless="${#lists.isEmpty(bookings)}">
+        <li class="booking" th:each="b : ${bookings}">
+            <span class="mini-tag" th:text="${b.room.roomNumber}">101</span>
+
+            <div class="booking-main">
+                <p class="booking-guest" th:text="${b.guestName}">Guest</p>
+                <p class="booking-dates">
+                    <span th:text="${#temporals.format(b.checkIn, 'EEE d MMM yyyy')}">Mon 1 Jan</span>
+                    to
+                    <span th:text="${#temporals.format(b.checkOut, 'EEE d MMM yyyy')}">Thu 4 Jan</span>
+                </p>
+                <p class="booking-detail"
+                   th:text="${b.room.type} + ', ' + ${b.nights == 1 ? '1 night' : b.nights + ' nights'}">
+                    Single room, 3 nights
+                </p>
+            </div>
+
+            <p class="booking-total" th:text="'€' + ${#numbers.formatDecimal(b.totalPrice, 1, 0)}">€240</p>
+
+            <form method="post" th:action="@{/bookings/{id}/cancel(id=${b.id})}">
+                <button class="btn btn-quiet" type="submit">Cancel booking</button>
+            </form>
+        </li>
+    </ul>
+
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
