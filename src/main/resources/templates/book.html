@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${'Book room ' + room.roomNumber})}"></head>
+<body>
+<header th:replace="~{fragments :: header('rooms')}"></header>
+
+<main class="wrap book-layout">
+
+    <aside class="tag tag-large" aria-label="Room summary">
+        <span class="tag-hole" aria-hidden="true"></span>
+        <p class="tag-number" th:text="${room.roomNumber}">101</p>
+        <h2 class="tag-type" th:text="${room.type}">Single room</h2>
+        <p class="tag-sleeps" th:text="'Sleeps ' + ${room.capacity}">Sleeps 1</p>
+        <p class="tag-desc" th:text="${room.description}">Description</p>
+        <p class="tag-price">
+            <strong th:text="'€' + ${#numbers.formatDecimal(room.price, 1, 0)}">€80</strong>
+            per night
+        </p>
+    </aside>
+
+    <form class="panel booking-form" id="booking-form" method="post"
+          th:action="@{/rooms/{id}/book(id=${room.id})}"
+          th:data-price="${room.price}">
+
+        <h1 th:text="'Book room ' + ${room.roomNumber}">Book room</h1>
+
+        <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+        <div class="field">
+            <label for="guestName">Name for the booking</label>
+            <input type="text" id="guestName" name="guestName" required maxlength="80"
+                   autocomplete="name" th:value="${guestName}">
+        </div>
+
+        <div class="date-row">
+            <div class="field">
+                <label for="checkIn">Check-in</label>
+                <input type="date" id="checkIn" name="checkIn" required
+                       th:min="${today}" th:value="${checkIn}">
+            </div>
+            <div class="field">
+                <label for="checkOut">Check-out</label>
+                <input type="date" id="checkOut" name="checkOut" required
+                       th:min="${today}" th:value="${checkOut}">
+            </div>
+        </div>
+
+        <p class="estimate" id="estimate" aria-live="polite">Choose your dates to see the total.</p>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit"
+                    th:text="'Book room ' + ${room.roomNumber}">Book room</button>
+            <a class="text-link" th:href="@{/}">Back to rooms</a>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/booking.js}"></script>
+</body>
+</html>
