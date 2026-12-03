@@ -1,37 +1,9 @@
 services:
-  db:                                   # PostgreSQL database container
-    image: postgres:16                  # ready-made image from Docker Hub
-    environment:                        # creates the database and user on first start
-      POSTGRES_DB: hotel
-      POSTGRES_USER: hotel
-      POSTGRES_PASSWORD: hotel123
-    volumes:
-      - hotel-data:/var/lib/postgresql/data   # keeps the data when the container is removed
-    healthcheck:                        # Compose checks when the database is ready
-      test: ["CMD-SHELL", "pg_isready -U hotel -d hotel"]
-      interval: 5s
-      retries: 10
-
-  app:                                  # your Spring Boot application
-    build: .                            # built from your Dockerfile
-    image: natalimikkol/hotel-booking:latest
-    depends_on:
-      db:
-        condition: service_healthy      # starts only after the database is ready
+  app:
+    build: .
+    image: hotel-booking:local
+    ports:
+      - "8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hotel   # "db" = the service name above
-      SPRING_DATASOURCE_USERNAME: hotel
-      SPRING_DATASOURCE_PASSWORD: hotel123
-    ports:
-      - "${APP_PORT:-8080}:8080"        # your computer's APP_PORT (default 8080) -> container's 8080
-
-  adminer:                              # web tool for looking inside the database
-    image: adminer
-    depends_on:
-      - db
-    ports:
-      - "8081:8080"                     # your computer's 8081 -> Adminer's 8080
-
-volumes:
-  hotel-data:                           # named volume where PostgreSQL stores its files
+    restart: unless-stopped
