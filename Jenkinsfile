@@ -1,15 +1,6 @@
 // CI/CD pipeline for the Hotel Kuusi hotel booking app.
 // Stages: get the code -> build -> test -> package -> Docker image -> push to Docker Hub -> deploy with Docker Compose.
-// Works on Jenkins for Windows (bat) and Linux/macOS (sh).
-
-// Runs a command with sh on Linux/macOS and with bat on Windows
-def run(String command) {
-    if (isUnix()) {
-        sh command
-    } else {
-        bat command
-    }
-}
+// Jenkins runs in a Linux Docker container, so every command uses sh.
 
 pipeline {
     agent any                                   // run on any available Jenkins agent
@@ -21,7 +12,7 @@ pipeline {
     environment {
         IMAGE_NAME = 'natalimikkol/hotel-booking'   // Docker Hub repository for the image
         IMAGE_TAG  = "${env.BUILD_NUMBER}"          // every build gets its own tag: 1, 2, 3...
-        APP_PORT   = '8090'                         // Jenkins itself uses 8080, so the deployed app uses 8090
+        APP_PORT   = '8090'                         // Jenkins uses 9090; the deployed app uses 8090
     }
 
     triggers {
@@ -42,13 +33,13 @@ pipeline {
 
         stage('Build') {
             steps {
-                run 'mvn -B clean compile'      // compile the Java code
+                sh 'mvn -B clean compile'       // compile the Java code
             }
         }
 
         stage('Test') {
             steps {
-                run 'mvn -B test'               // run the JUnit tests
+                sh 'mvn -B test'                // run the JUnit tests
             }
             post {
                 always {
@@ -59,14 +50,14 @@ pipeline {
 
         stage('Package') {
             steps {
-                run 'mvn -B package -DskipTests'            // build the runnable jar
+                sh 'mvn -B package -DskipTests'             // build the runnable jar
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true   // save the jar with the build
             }
         }
 
         stage('Docker build') {
             steps {
-                run "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."   // build image with two tags
+                sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."   // build image with two tags
             }
         }
 
@@ -76,15 +67,9 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
                                                   usernameVariable: 'DOCKER_USER',
                                                   passwordVariable: 'DOCKER_PASS')]) {
-                    script {
-                        if (isUnix()) {
-                            sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
-                        } else {
-                            bat 'echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin'
-                        }
-                    }
-                    run "docker push ${IMAGE_NAME}:${IMAGE_TAG}"    // upload the numbered version
-                    run "docker push ${IMAGE_NAME}:latest"          // upload the newest version
+                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'   // log in to Docker Hub
+                    sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"     // upload the numbered version
+                    sh "docker push ${IMAGE_NAME}:latest"           // upload the newest version
                 }
             }
         }
@@ -92,7 +77,7 @@ pipeline {
         stage('Deploy') {
             steps {
                 // start the app, PostgreSQL and Adminer with the image built above
-                run 'docker compose -p hotel-booking-jenkins up -d --no-build'
+                sh 'docker compose -p hotel-booking-jenkins up -d --no-build'
                 echo "App deployed: http://localhost:${APP_PORT}"
             }
         }
@@ -100,9 +85,7 @@ pipeline {
 
     post {
         always {
-            script {
-                run 'docker logout'             // remove the Docker Hub login from the Jenkins machine
-            }
+            sh 'docker logout || true'          // remove the Docker Hub login from Jenkins
         }
         success {
             echo "Pipeline finished: ${IMAGE_NAME}:${IMAGE_TAG} built, tested, pushed and deployed."
